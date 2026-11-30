@@ -6,6 +6,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { SITE, SHORT_ROLES, TRACKS } from '@/lib/data';
 import HeroNameCanvas from '../HeroNameCanvas';
 
+const MERCATO_URL = 'https://mercato.kanishka-sarkar.com/?ref=portfolio-hero';
+
 const OrbitDotGlobe = dynamic(() => import('../ui/OrbitDotGlobe'), { ssr: false });
 const GlitchText = dynamic(() => import('../ui/GlitchText'), { ssr: false });
 const GlassyMusicPlayer = dynamic(() => import('../ui/GlassyMusicPlayer'), { ssr: false });
@@ -33,7 +35,7 @@ export default function Hero() {
         <h1 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>{SITE.name}</h1>
         <HeroNameCanvas />
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 4, marginBottom: 44, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 4, marginBottom: 18, flexWrap: 'wrap' }}>
           <span className="hero-currently" style={{ fontFamily: "'DM Mono', monospace", fontSize: '0.68rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: T.inkFaint }}>Currently:</span>
           <GlitchText
             words={SHORT_ROLES}
@@ -41,6 +43,30 @@ export default function Hero() {
             glitchDuration={900}
             textStyle={{ fontFamily: "'Playfair Display', serif", fontStyle: 'italic', fontSize: 'clamp(15px,1.8vw,22px)', color: T.rust, fontWeight: 400 }}
           />
+        </div>
+
+        {/* Pointer to Mercato, the project being built right now. */}
+        <div className="hero-building" style={{ marginBottom: 32 }}>
+          <a
+            href={MERCATO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor-hover="true"
+            className="hero-mercato"
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 10, padding: '7px 14px', borderRadius: 999,
+              border: `0.5px solid ${T.line}`, textDecoration: 'none', color: T.ink, position: 'relative', zIndex: 3,
+              background: isDark ? 'rgba(14,14,14,0.72)' : 'rgba(246,244,239,0.82)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+              fontFamily: "'DM Mono', monospace", fontSize: '0.66rem', letterSpacing: '0.14em', textTransform: 'uppercase',
+            }}
+          >
+            <span className="live-dot" style={{ width: 7, height: 7, borderRadius: '50%', background: isDark ? '#C6EF4F' : '#4A7A10', flexShrink: 0 }} />
+            <span style={{ color: T.inkFaint }}>Building</span>
+            <span>Mercato</span>
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M9 7h8v8" />
+            </svg>
+          </a>
         </div>
 
       </div>

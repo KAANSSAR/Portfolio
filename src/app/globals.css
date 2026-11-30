@@ -767,3 +767,19 @@ body[data-cube-behind='about'] .cube-halo > div {
     margin-bottom: -30vh;
   }
 }
+
+/* Live indicator: the dot on the Mercato pill and the Projects "Live" badge. */
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(198, 239, 79, 0.55); }
+  70% { box-shadow: 0 0 0 6px rgba(198, 239, 79, 0); }
+}
+.live-dot { animation: livePulse 2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+
+.hero-mercato { transition: border-color 0.25s ease; }
+.hero-mercato:hover { border-color: currentColor !important; }
+
+@media (max-width: 860px), (any-pointer: coarse) and (max-width: 1440px) {
+  .hero-mercato { font-size: 0.58rem !important; }
+  .fm-live { font-size: 0.5rem !important; padding: 3px 6px !important; }
+}

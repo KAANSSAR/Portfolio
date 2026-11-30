@@ -803,7 +803,7 @@ function FlowOverlay() {
   return <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }} />;
 }
 
-function MenuItem({ link, text, image, num, tech, speed, textColor, techColor, marqueeBgColor, marqueeTextColor, borderColor, fontFamily, glitchMoney, matrixRain, tcsLogo, scanEffect, logoOnly, videoLoop, starfield, currencyRain, replanView, valuationView, panelBg, panelTextColor, isOpen = false, onToggle }) {
+function MenuItem({ link, text, image, num, tech, speed, textColor, techColor, marqueeBgColor, marqueeTextColor, borderColor, fontFamily, glitchMoney, matrixRain, tcsLogo, scanEffect, logoOnly, videoLoop, starfield, currencyRain, replanView, valuationView, live, panelBg, panelTextColor, isOpen = false, onToggle }) {
   const { isDark } = useTheme();
   const itemRef = useRef(null);
   const marqueeRef = useRef(null);
@@ -939,6 +939,12 @@ function MenuItem({ link, text, image, num, tech, speed, textColor, techColor, m
         <span style={{ display: 'flex', alignItems: 'baseline', gap: 24, minWidth: 0 }}>
           <span style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.7rem', color: skillColor(num, isDark), opacity: 0.85 }}>{num}</span>
           <span style={{ fontFamily, fontWeight: 700, fontSize: 'clamp(1.3rem,2.6vw,2rem)', color: textColor }}>{text}</span>
+          {live && (
+            <span className="fm-live" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, alignSelf: 'center', fontFamily: 'DM Mono, monospace', fontSize: '0.56rem', letterSpacing: '0.14em', textTransform: 'uppercase', padding: '4px 8px', borderRadius: 999, border: `0.5px solid ${isDark ? '#C6EF4F' : '#4A7A10'}`, color: isDark ? '#C6EF4F' : '#4A7A10' }}>
+              <span className="live-dot" style={{ width: 6, height: 6, borderRadius: '50%', background: 'currentColor' }} />
+              Live
+            </span>
+          )}
         </span>
         <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: 260 }}>
           {(tech || []).slice(0, 3).map((t, i) => (

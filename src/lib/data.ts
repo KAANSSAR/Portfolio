@@ -81,9 +81,9 @@ export const TIMELINE: TimelineEntry[] = [
   { year: '2022', tag: 'University', title: 'B.Eng (Hons), Software Engineering', company: 'University of Sydney · USYD International Student Award · Graduating Dec 2026', desc: 'Coursework spanning AI/ML, systems, cybersecurity, networks, databases, OOP, and quantitative methods. Recipient of the USYD International Student Award.' },
 ];
 
-export type Project = { num: string; name: string; tech: string[]; desc: string; url?: string };
+export type Project = { num: string; name: string; tech: string[]; desc: string; url?: string; live?: boolean };
 export const PROJECTS: Project[] = [
-  { num: '01', name: 'Mercato', tech: ['Python', 'XGBoost', 'Next.js', 'FastAPI', 'Supabase', 'GitHub Actions'], desc: 'Live football stats and transfer valuation platform for Europe’s top five leagues. An XGBoost model prices every player with a range and SHAP drivers, set against Transfermarkt.', url: 'https://mercato.kanishka-sarkar.com' },
+  { num: '01', name: 'Mercato', tech: ['Python', 'XGBoost', 'Next.js', 'FastAPI', 'Supabase', 'GitHub Actions'], desc: 'Live football stats and transfer valuation platform for Europe’s top five leagues. An XGBoost model prices every player with a range and SHAP drivers, set against Transfermarkt.', url: 'https://mercato.kanishka-sarkar.com/?ref=portfolio-projects', live: true },
   { num: '02', name: 'Cardinal', tech: ['Python', 'FastAPI', 'React', 'TypeScript', 'Gemini AI'], desc: 'Bloomberg-terminal-style equity analysis platform: DCF valuation, quant signals, backtesting, and a multi-agent AI research team.', url: 'https://github.com/KAANSSAR/Cardinal' },
   { num: '03', name: 'Stratum', tech: ['Python', 'Pandas', 'Parquet', 'NumPy', 'YAML'], desc: 'NSE500 Quantitative Market Analytics Engine.', url: 'https://github.com/KAANSSAR/Stratum' },
   { num: '04', name: 'Options Pricing Engine', tech: ['Python', 'Black-Scholes', 'Binomial Tree', 'Monte Carlo', 'Streamlit'], desc: 'Quantitative options pricing engine with an interactive Streamlit dashboard.', url: 'https://github.com/KAANSSAR/Options-Pricing-Engine' },

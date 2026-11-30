@@ -40,6 +40,7 @@ function buildFlowingMenuItems() {
       currencyRain: p.name === 'Cardinal',
       replanView: p.name === 'Honours Thesis',
       valuationView: p.name === 'Mercato',
+      live: !!p.live,
       panelBg:
         p.name === 'Shivam Brass · Client Work' ? '#1F1810'
         : p.name === 'Job Management App Refactor' ? '#40296A'
