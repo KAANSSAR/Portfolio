@@ -786,5 +786,5 @@ body[data-cube-behind='about'] .cube-halo > div {
 
 @media (max-width: 860px), (any-pointer: coarse) and (max-width: 1440px) {
   .hero-mercato { font-size: 0.58rem !important; }
-  .fm-live { font-size: 0.5rem !important; padding: 3px 6px !important; }
+
 }
