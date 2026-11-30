@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { gsap } from 'gsap';
 import { useTheme } from '@/context/ThemeContext';
 import { accent } from '@/lib/accent';
+import { EU_W, EU_H, EU_LAND, EU_COAST, EU_BORDERS, EU_CITIES } from '@/lib/europeMap';
 
 let __fmGsapPromise = null;
 function getGsap() {
@@ -630,7 +631,179 @@ function ReplanOverlay() {
   return <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }} />;
 }
 
-function MenuItem({ link, text, image, num, tech, speed, textColor, techColor, marqueeBgColor, marqueeTextColor, borderColor, fontFamily, glitchMoney, matrixRain, tcsLogo, scanEffect, logoOnly, videoLoop, starfield, currencyRain, replanView, panelBg, panelTextColor, isOpen = false, onToggle }) {
+// Mercato data view: a carousel of small, accurate maps of western Europe
+// sliding past. Each map runs its own transfers: money arcs fly between its
+// own club cities (never across maps), thicker for bigger fees, and the
+// buying city lights up with the fee. Deals are illustrative, not real.
+const FLOW_DEALS = [
+  // [from, to, fee in EUR millions]
+  ['LIS', 'MAN', 75], ['DOR', 'MAD', 110], ['AMS', 'MUN', 45], ['MRS', 'MIL', 32],
+  ['NAP', 'PAR', 90], ['POR', 'LDN', 60], ['LEI', 'LIV', 85], ['LYO', 'BCN', 40],
+  ['TUR', 'LDN', 55], ['ROM', 'MAN', 38], ['BCN', 'PAR', 70], ['MUN', 'MAD', 65],
+];
+
+function FlowOverlay() {
+  const canvasRef = useRef(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let raf, destroyed = false, W = 0, H = 0, dpr = 1;
+    const t0 = performance.now();
+    const land = new Path2D(EU_LAND);
+    const coast = new Path2D(EU_COAST);
+    const borders = new Path2D(EU_BORDERS);
+
+    function resize() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const clamp01 = x => Math.max(0, Math.min(1, x));
+    const easeInOut = x => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const LIME = '198,239,79';
+    const EVERY = 1500;  // each map starts a deal this often
+    const FLY = 1000;    // arc draw time
+    const LINGER = 2000; // stays after landing
+    const SPEED = 0.028; // carousel px per ms
+
+    function drawMap(n, ox, oy, scale, t, fadeIn) {
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.save();
+      ctx.scale(scale, scale);
+      ctx.globalAlpha = fadeIn;
+      ctx.fillStyle = '#18241D';
+      ctx.fill(land);
+      ctx.lineWidth = 0.7 / scale;
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.stroke(borders);
+      ctx.lineWidth = 0.8 / scale;
+      ctx.strokeStyle = 'rgba(160,190,170,0.35)';
+      ctx.stroke(coast);
+      ctx.restore();
+
+      const pos = code => [EU_CITIES[code][0] * scale, EU_CITIES[code][1] * scale];
+      const lit = new Set();
+      // this map's own deal clock, offset so neighbours don't fire together
+      const local = t + ((n * 677) % EVERY);
+      const latest = Math.floor(local / EVERY);
+      for (let k = Math.max(0, latest - 2); k <= latest; k++) {
+        const age = local - k * EVERY;
+        if (age < 0 || age > FLY + LINGER) continue;
+        const [from, to, fee] = FLOW_DEALS[(k * 5 + n * 7) % FLOW_DEALS.length];
+        const [x1, y1] = pos(from), [x2, y2] = pos(to);
+        const cx = (x1 + x2) / 2 - (y2 - y1) * 0.25, cy = (y1 + y2) / 2 + (x2 - x1) * 0.25 - Math.hypot(x2 - x1, y2 - y1) * 0.2;
+        const prog = easeInOut(clamp01(age / FLY));
+        const fade = 1 - clamp01((age - FLY - LINGER + 600) / 600);
+        const width = 0.6 + (fee / 110) * 1.6;
+        ctx.globalAlpha = fadeIn * fade;
+        ctx.strokeStyle = `rgba(${LIME},0.85)`;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        let hx = x1, hy = y1;
+        for (let i = 0; i <= 24; i++) {
+          const u = (i / 24) * prog;
+          const px = (1 - u) * (1 - u) * x1 + 2 * (1 - u) * u * cx + u * u * x2;
+          const py = (1 - u) * (1 - u) * y1 + 2 * (1 - u) * u * cy + u * u * y2;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          hx = px; hy = py;
+        }
+        ctx.stroke();
+        if (prog < 1) {
+          ctx.fillStyle = '#F4FFD0';
+          ctx.beginPath(); ctx.arc(hx, hy, width + 0.9, 0, Math.PI * 2); ctx.fill();
+        } else {
+          lit.add(to);
+          const since = age - FLY;
+          const ring = clamp01(since / 500);
+          ctx.globalAlpha = fadeIn * fade * (1 - ring);
+          ctx.strokeStyle = `rgba(${LIME},0.9)`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(x2, y2, 2 + ring * 7, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = fadeIn * fade * clamp01(since / 200);
+          ctx.font = `600 ${Math.max(7, scale * 9000 / 1000)}px 'DM Mono', monospace`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = `rgb(${LIME})`;
+          ctx.fillText(`€${fee}m`, x2 + 5, y2 - 6);
+        }
+      }
+      // city dots
+      for (const code of Object.keys(EU_CITIES)) {
+        const [x, y] = pos(code);
+        const on = lit.has(code);
+        ctx.globalAlpha = fadeIn * (on ? 1 : 0.45);
+        ctx.fillStyle = on ? `rgb(${LIME})` : '#FFFFFF';
+        ctx.beginPath(); ctx.arc(x, y, on ? 1.9 : 1.1, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function draw(now) {
+      if (destroyed) return;
+      raf = requestAnimationFrame(draw);
+      const t = now - t0;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const fadeIn = clamp01(t / 500);
+
+      const phone = W < 700;
+      const padTop = 6, padBottom = phone ? 30 : 6;
+      const mapH = H - padTop - padBottom;
+      const scale = mapH / EU_H;
+      const mapW = EU_W * scale;
+      const gap = Math.max(22, mapW * 0.45);
+      const pitch = mapW + gap;
+      const shift = (t * SPEED) % pitch;
+      const first = Math.floor((t * SPEED) / pitch);
+      const count = Math.ceil(W / pitch) + 2;
+      for (let i = 0; i < count; i++) {
+        const n = first + i;
+        drawMap(n, i * pitch - shift, padTop, scale, t, fadeIn);
+      }
+
+      // window spend: grows with the deals landing across the maps on screen
+      const cycle = FLOW_DEALS.reduce((acc, d) => acc + d[2], 0);
+      const landed = Math.max(0, Math.floor(((t - FLY) * count) / EVERY));
+      let spend = Math.floor(landed / FLOW_DEALS.length) * cycle;
+      for (let k = 0; k < landed % FLOW_DEALS.length; k++) spend += FLOW_DEALS[k][2];
+      const spendTxt = spend >= 1000 ? `€${(spend / 1000).toFixed(2)}bn` : `€${spend}m`;
+      ctx.globalAlpha = fadeIn;
+      ctx.textBaseline = 'middle';
+      if (!phone) {
+        const boxW = 190;
+        const g = ctx.createLinearGradient(W - boxW - 60, 0, W - boxW, 0);
+        g.addColorStop(0, 'rgba(14,21,18,0)'); g.addColorStop(1, 'rgba(14,21,18,0.96)');
+        ctx.fillStyle = g; ctx.fillRect(W - boxW - 60, 0, 60, H);
+        ctx.fillStyle = 'rgba(14,21,18,0.96)'; ctx.fillRect(W - boxW, 0, boxW, H);
+        const rx = W - Math.max(16, W * 0.03);
+        ctx.textAlign = 'right';
+        ctx.font = `9px 'DM Mono', monospace`;
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.fillText('WINDOW SPEND', rx, H / 2 - 11);
+        ctx.font = `600 20px 'DM Mono', monospace`;
+        ctx.fillStyle = `rgb(${LIME})`;
+        ctx.fillText(spendTxt, rx, H / 2 + 8);
+      } else {
+        ctx.textAlign = 'left';
+        ctx.font = `600 10px 'DM Mono', monospace`;
+        ctx.fillStyle = `rgb(${LIME})`;
+        ctx.fillText(`WINDOW SPEND ${spendTxt}`, 16, H - 15);
+      }
+      ctx.globalAlpha = 1;
+    }
+    raf = requestAnimationFrame(draw);
+    return () => { destroyed = true; cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
+  }, []);
+  return <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }} />;
+}
+
+function MenuItem({ link, text, image, num, tech, speed, textColor, techColor, marqueeBgColor, marqueeTextColor, borderColor, fontFamily, glitchMoney, matrixRain, tcsLogo, scanEffect, logoOnly, videoLoop, starfield, currencyRain, replanView, valuationView, panelBg, panelTextColor, isOpen = false, onToggle }) {
   const { isDark } = useTheme();
   const itemRef = useRef(null);
   const marqueeRef = useRef(null);
@@ -642,6 +815,7 @@ function MenuItem({ link, text, image, num, tech, speed, textColor, techColor, m
   const [imgTick, setImgTick] = useState(0);
   // Restarts the thesis replan animation from the top each time the panel opens.
   const [replanKey, setReplanKey] = useState(0);
+  const overlayView = replanView || valuationView;
   // On touch devices there is no hover, so the panel is opened by tapping the
   // row instead and a button inside it handles the link.
   const [isTouch, setIsTouch] = useState(false);
@@ -695,7 +869,7 @@ function MenuItem({ link, text, image, num, tech, speed, textColor, techColor, m
   }, [text, image, repetitions, speed, gsapReady, imgTick]);
 
   const handleMouseEnter = ev => {
-    if (replanView) setReplanKey(k => k + 1);
+    if (overlayView) setReplanKey(k => k + 1);
     const gsap = gsapRef.current;
     if (!gsap || !itemRef.current || !marqueeRef.current) return;
     const rect = itemRef.current.getBoundingClientRect();
@@ -735,7 +909,7 @@ function MenuItem({ link, text, image, num, tech, speed, textColor, techColor, m
 
   const handleTap = (ev) => {
     if (!isTouch) return;
-    if (replanView && !isOpen) setReplanKey(k => k + 1);
+    if (overlayView && !isOpen) setReplanKey(k => k + 1);
     // Let the in-panel button do its own thing.
     if (ev.target.closest && ev.target.closest('.fm-visit')) return;
     ev.preventDefault();
@@ -773,7 +947,7 @@ function MenuItem({ link, text, image, num, tech, speed, textColor, techColor, m
         </span>
       </a>
       <div className="fm-marquee" ref={marqueeRef} style={{ backgroundColor: panelBg || marqueeBgColor }}>
-        <div className="fm-marquee__inner-wrap" style={{ position: 'relative', zIndex: 2, opacity: replanView ? 0 : 1 }}>
+        <div className="fm-marquee__inner-wrap" style={{ position: 'relative', zIndex: 2, opacity: overlayView ? 0 : 1 }}>
           <div className="fm-marquee__inner" ref={marqueeInnerRef} aria-hidden="true">
             {[...Array(repetitions)].map((_, idx) => (
               <div className="fm-marquee__part" key={idx} style={{ color: panelTextColor || marqueeTextColor }}>
@@ -818,6 +992,7 @@ function MenuItem({ link, text, image, num, tech, speed, textColor, techColor, m
         {matrixRain && <MatrixRainOverlay />}
         {scanEffect && <ScannerOverlay containerRef={marqueeRef} />}
         {replanView && <ReplanOverlay key={replanKey} />}
+        {valuationView && <FlowOverlay key={replanKey} />}
       </div>
     </li>
   );

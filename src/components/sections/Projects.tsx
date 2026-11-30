@@ -11,7 +11,7 @@ const FlowingMenu = dynamic(() => import('../ui/FlowingMenu'), { ssr: false });
 // Ported 1:1 from PROJECTS_RAW.map(...) in Portfolio Rebuild.dc.html's renderVals().
 const SPECIAL_PROJECT_NAMES = [
   'Stratum', 'Options Pricing Engine', 'Agentic AI · TCS Enterprise', 'CattleScanner',
-  'Shivam Brass · Client Work', 'Job Management App Refactor', 'Cardinal', 'Honours Thesis',
+  'Shivam Brass · Client Work', 'Job Management App Refactor', 'Cardinal', 'Honours Thesis', 'Mercato',
 ];
 const DATA_VIEW_NAMES = new Set(SPECIAL_PROJECT_NAMES.slice(0, 4));
 
@@ -39,11 +39,13 @@ function buildFlowingMenuItems() {
       starfield: false,
       currencyRain: p.name === 'Cardinal',
       replanView: p.name === 'Honours Thesis',
+      valuationView: p.name === 'Mercato',
       panelBg:
         p.name === 'Shivam Brass · Client Work' ? '#1F1810'
         : p.name === 'Job Management App Refactor' ? '#40296A'
         : p.name === 'Cardinal' ? '#000000'
         : p.name === 'Honours Thesis' ? '#0A0A0A'
+        : p.name === 'Mercato' ? '#0E1512'
         : DATA_VIEW_NAMES.has(p.name) ? '#0A0A0A'
         : undefined,
       panelTextColor: SPECIAL_PROJECT_NAMES.includes(p.name) ? '#FFFFFF' : undefined,
@@ -77,7 +79,7 @@ export default function Projects() {
         {isTouch ? 'Tap a row for the data view' : 'Hover a row for the data view'}
       </p>
 
-      <div className="fm-menu-wrap-outer" style={{ height: 640, borderTop: `0.5px solid ${T.line}` }}>
+      <div className="fm-menu-wrap-outer" style={{ height: 720, borderTop: `0.5px solid ${T.line}` }}>
         <FlowingMenu
           items={items}
           speed={18}
