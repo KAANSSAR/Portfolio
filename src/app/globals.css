@@ -774,7 +774,12 @@ body[data-cube-behind='about'] .cube-halo > div {
   70% { box-shadow: 0 0 0 6px rgba(198, 239, 79, 0); }
 }
 .live-dot { animation: livePulse 2s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+@keyframes livePulseGreen {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(61, 220, 115, 0.55); }
+  70% { box-shadow: 0 0 0 6px rgba(61, 220, 115, 0); }
+}
+.live-dot-green { animation-name: livePulseGreen; }
+@media (prefers-reduced-motion: reduce) { .live-dot, .live-dot-green { animation: none; } }
 
 .hero-mercato { transition: border-color 0.25s ease; }
 .hero-mercato:hover { border-color: currentColor !important; }

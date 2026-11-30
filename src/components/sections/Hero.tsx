@@ -60,8 +60,8 @@ export default function Hero() {
               fontFamily: "'DM Mono', monospace", fontSize: '0.66rem', letterSpacing: '0.14em', textTransform: 'uppercase',
             }}
           >
-            <span className="live-dot" style={{ width: 7, height: 7, borderRadius: '50%', background: isDark ? '#C6EF4F' : '#4A7A10', flexShrink: 0 }} />
-            <span style={{ color: T.inkFaint }}>Building</span>
+            <span className="live-dot live-dot-green" style={{ width: 7, height: 7, borderRadius: '50%', background: isDark ? '#3DDC73' : '#1F9D4F', flexShrink: 0 }} />
+            <span style={{ color: T.inkFaint }}>Now live</span>
             <span>Mercato</span>
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M7 17 17 7M9 7h8v8" />
